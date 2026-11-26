@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    img-src 'self';
+    form-action 'self';
+    base-uri 'self';
+  ">
+  <title>Room (1,1)</title>
+</head>
+<body>
+  <h2>Position: (1, 1) - Starting Room</h2>
+  <table border="1" cellpadding="5">
+    <tr>
+      <td align="center" valign="middle"><b>@</b></td>
+      <td align="center" valign="middle">
+        <form action="r1-2.html" method="get">
+          <input type="hidden" name="move" value="r12">
+          <button type="submit">
+            <img src="i.bmp" width="40" height="50" alt="Right">
+          </button>
+        </form>
+      </td>
+      <td align="center" valign="middle">.</td>
+    </tr>
+    <tr>
+      <td align="center" valign="middle">
+        <form action="r2-1.html" method="get">
+          <input type="hidden" name="move" value="r21">
+          <button type="submit">
+            <img src="i.bmp" width="40" height="50" alt="Down">
+          </button>
+        </form>
+      </td>
+      <td align="center" valign="middle">/\/\/\</td>
+      <td align="center" valign="middle">.</td>
+    </tr>
+    <tr>
+      <td align="center" valign="middle">.</td>
+      <td align="center" valign="middle">.</td>
+      <td align="center" valign="middle"><img src="l.bmp" width="40" height="50" alt="Locked"></td>
+    </tr>
+  </table>
+</body>
+</html>

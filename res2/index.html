@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    frame-src 'self';
+    base-uri 'self';
+  ">
+  <title>Pure HTML Dungeon</title>
+</head>
+<body>
+  <!-- 
+    - src="r1-1.html": Loads the first room inside the frame.
+    - sandbox="allow-forms": Strict SOP/CSP isolation; allows GET form navigation inside the frame while blocking scripts, popups, and top-window URL changes.
+  -->
+  <iframe name="room_view" src="r1-1.html" width="320" height="320" frameborder="1" sandbox="allow-forms" title="Room Viewport"></iframe>
+</body>
+</html>

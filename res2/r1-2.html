@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    img-src 'self';
+    form-action 'self';
+    base-uri 'self';
+  ">
+  <title>Room (1,2)</title>
+</head>
+<body>
+  <h2>Position: (1, 2) - North Hallway</h2>
+  <table border="1" cellpadding="1">
+    <tr>
+      <td>
+        <form action="r1-1.html" method="get">
+          <input type="hidden" name="move" value="r11">
+          <button type="submit">
+            <img src="i.bmp" width="40" height="50" alt="Left">
+          </button>
+        </form>
+      </td>
+      <td align="center"><b>@</b></td>
+      <td>
+        <form action="r1-3.html" method="get">
+          <input type="hidden" name="move" value="r13">
+          <button type="submit">
+            <img src="i.bmp" width="40" height="50" alt="Right">
+          </button>
+        </form>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">.</td>
+      <td><img src="x.bmp" width="40" height="50" alt="Wall"></td>
+      <td align="center">.</td>
+    </tr>
+    <tr>
+      <td align="center">.</td>
+      <td align="center">.</td>
+      <td align="center">$</td>
+    </tr>
+  </table>
+</body>
+</html>
