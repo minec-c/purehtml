@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --pixel-size: 3;
+}
+
+body {
+  background: black;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Character viewport */
+.Charactersp {
+  width: calc(32px * var(--pixel-size));
+  height: calc(32px * var(--pixel-size));
+  overflow: hidden;
+  position: absolute;
+}
+
+/* Sprite image */
+.Mainspsheet {
+  width: calc(544px * var(--pixel-size));
+  height: calc(256px * var(--pixel-size));
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+/* Directional rows */
+.dirsw { top: calc(0px * var(--pixel-size)); }
+.dirs  { top: calc(-32px * var(--pixel-size)); }
+.dirse { top: calc(-64px * var(--pixel-size)); }
+.dire  { top: calc(-96px * var(--pixel-size)); }
+.dirne { top: calc(-128px * var(--pixel-size)); }
+.dirn  { top: calc(-160px * var(--pixel-size)); }
+.dirnw { top: calc(-192px * var(--pixel-size)); }
+.dirw  { top: calc(-224px * var(--pixel-size)); }
+
+/* Run: frames 1-4 (0px to -128px) */
+.run {
+  animation: run-animation 1s steps(4) infinite;
+}
+
+@keyframes run-animation {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-128px * var(--pixel-size)));
+  }
+}
+
+/* Idle: frames 5-6 (-128px to -192px) */
+.idle {
+  animation: idle-animation 1s steps(2) infinite;
+}
+
+@keyframes idle-animation {
+  from {
+    transform: translateX(calc(-128px * var(--pixel-size)));
+  }
+  to {
+    transform: translateX(calc(-192px * var(--pixel-size)));
+  }
+}
+
+/* Jump: frames 7-9 (-192px to -288px) */
+.jump {
+  animation: jump-animation 1s steps(3) infinite;
+}
+
+@keyframes jump-animation {
+  from {
+    transform: translateX(calc(-192px * var(--pixel-size)));
+  }
+  to {
+    transform: translateX(calc(-288px * var(--pixel-size)));
+  }
+}
+
+/* fall: frame 10-12 (-288px to -384px), but to 11 because one shot to 12 */
+.fall {
+  animation: fall-animation 0.6s steps(2) 1 forwards;
+}
+
+@keyframes fall-animation {
+  from {
+    transform: translateX(calc(-288px * var(--pixel-size)));
+  }
+  to {
+    transform: translateX(calc(-352px * var(--pixel-size)));
+  }
+}
+
+.broom {
+  animation: broom-animation 1s steps(3) infinite;
+}
+
+@keyframes broom-animation {
+  from {
+    transform: translateX(calc(-384px * var(--pixel-size)));
+  }
+  to {
+    transform: translateX(calc(-480px * var(--pixel-size)));
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="Charactersp">
+  <img class="Mainspsheet pixelart dirsw idle"
+       src="v3sptsh12fm32x32cam54.7356anim4run2idle3jump3fall.png"
+       alt="Character"
+       draggable="false">
+</div>
+
+<script>
+
+var imageContainer = document.querySelector('.Charactersp');
+var sprite = document.querySelector('.Mainspsheet');
+
+var posX = 100;
+var posY = 100;
+
+var speed = 1;
+var animationFrameId;
+var isMoving = false;
+var boolspacebar = false;
+var booldigit1 = false;
+var booldigit2 = false;
+var booldigit3 = false;
+var booldigit4 = false;
+
+
+var targetX = posX;
+var targetY = posY;
+
+/* Direction */
+function setDirection(dX, dY) {
+
+  var angle = Math.atan2(dY, dX);
+
+  sprite.classList.remove(
+    'dirs', 'dirsw', 'dirn', 'dirnw',
+    'dirw', 'dirse', 'dire', 'dirne'
+  );
+
+  if (angle < 2.87 && angle > 2.09) {
+    sprite.classList.add('dirsw');
+
+  } else if (angle < 2.09 && angle > 1.04) {
+    sprite.classList.add('dirs');
+
+  } else if (angle < 1.04 && angle > 0.26) {
+    sprite.classList.add('dirse');
+
+  } else if (angle < 0.26 && angle > -0.26) {
+    sprite.classList.add('dire');
+
+  } else if (angle < -0.26 && angle > -1.04) {
+    sprite.classList.add('dirne');
+
+  } else if (angle < -1.04 && angle > -2.09) {
+    sprite.classList.add('dirn');
+
+  } else if (angle < -2.09 && angle > -2.87) {
+    sprite.classList.add('dirnw');
+
+  } else if (angle < -2.87 || angle > 2.87) {
+    sprite.classList.add('dirw');
+  }
+}
+
+/* Animation state */
+function setAnimation(state) {
+
+  sprite.classList.remove('run', 'idle', 'jump', 'fall','broom');
+
+  if (state === 'run') {
+    sprite.classList.add('run');
+  } 
+  else if (state === 'jump') {
+    sprite.classList.add('jump');
+  }
+  else if (state === 'broom'){
+    sprite.classList.add('broom');
+  } 
+  else if (state === 'fall'){
+    sprite.classList.add('fall');
+  }
+  else {
+    sprite.classList.add('idle');
+  }
+}
+
+function syncAnimationState() {
+  if (boolspacebar) {
+    setAnimation('jump');
+  } else if (booldigit1) {
+    setAnimation('fall');
+  } else if (booldigit2){
+    setAnimation('broom');
+  } else if (isMoving) {
+    setAnimation('run');
+  } else {
+    setAnimation('idle');
+  }
+}
+
+/* Movement */
+function moveToTarget(x, y) {
+
+  targetX = x;
+  targetY = y;
+  isMoving = true;
+
+  booldigit1= false;
+  booldigit2= false;
+  cancelAnimationFrame(animationFrameId);
+  syncAnimationState();
+  animate();
+}
+
+function animate() {
+  if(!booldigit1){
+   var dX = targetX - posX;
+   var dY = targetY - posY;
+  }
+  else {
+   targetX = posX;
+   targetY = posY;
+  }
+
+  var distance = Math.sqrt(dX * dX + dY * dY);
+
+  if (distance > speed) {
+
+    var angle = Math.atan2(dY, dX);
+
+    posX += Math.cos(angle) * speed;
+    posY += Math.sin(angle) * speed;
+
+    setDirection(dX, dY);
+
+
+    imageContainer.style.transform =
+      'translate(' + posX + 'px,' + posY + 'px)';
+  
+
+    animationFrameId = requestAnimationFrame(animate);
+
+  } else {
+
+    posX = targetX;
+    posY = targetY;
+    isMoving = false;
+
+    imageContainer.style.transform =
+      'translate(' + posX + 'px,' + posY + 'px)';
+
+    syncAnimationState();
+  }
+}
+
+/* Click anywhere */
+document.addEventListener('click', function(event) {
+
+  var clickX = event.clientX - (32 * 3 / 2);
+  var clickY = event.clientY - (32 * 3 / 2);
+
+  moveToTarget(clickX, clickY);
+
+});
+
+/* Spacebar jump */
+document.addEventListener('keydown', function(event) {
+  if (event.code === 'Space') {
+    event.preventDefault();
+    if (!boolspacebar) {
+ 			boolspacebar = true;
+    }
+    syncAnimationState();
+  }
+  else if (event.code === 'Digit1') {
+    event.preventDefault();
+    if (!booldigit1) {booldigit1 = true;}
+    syncAnimationState();
+  }
+  else if (event.code === 'Digit2') {
+    event.preventDefault();
+    if (!booldigit2) {booldigit2 = true;}
+    syncAnimationState();
+  }
+  
+});
+
+document.addEventListener('keyup', function(event) {
+  if (event.code === 'Space') {
+    event.preventDefault();
+    boolspacebar = false;
+    syncAnimationState();
+  }
+  else if (event.code === 'Digit1') {
+    event.preventDefault();
+    booldigit1 = false;
+  }
+  else if (event.code === 'Digit1') {
+    event.prventDefault();
+    booldigit2 = false;
+  }
+  
+});
+
+/* Initial position */
+imageContainer.style.transform =
+  'translate(' + posX + 'px,' + posY + 'px)';
+
+</script>
+</body>
+</html>
